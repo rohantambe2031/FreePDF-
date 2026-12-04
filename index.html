@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14233b">
+<title>FreePDF — Free Online PDF Editor</title>
+<meta name="description" content="FreePDF is a free, ad-free PDF editor. Edit, annotate, sign and organize PDF files in your browser.">
+<style>
+:root{--navy:#14233b;--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:15px max(18px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:21px}.logo{background:white;color:#dc3434;border-radius:8px;padding:7px 6px;font-size:12px}
+header span{font-size:12px;color:#cbd5e1}main{max-width:1180px;margin:25px auto;padding:0 16px}
+.hero{background:linear-gradient(120deg,#14233b,#294a78);border-radius:18px;color:white;padding:26px}.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px}.hero p{margin:0;color:#d8e2f1;line-height:1.5}
+.panel{margin-top:18px;background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 8px 24px #1e293b08}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+button,.filebtn{border:0;border-radius:9px;padding:10px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.primary{background:var(--blue);color:white}.secondary{background:#edf2ff;color:#1e40af}.light{background:#f1f5f9;color:#334155}.warn{background:#fff1f2;color:#be123c}
+button:disabled{opacity:.4;cursor:not-allowed}input[type=file]{display:none}input[type=text],input[type=number],select{border:1px solid #cbd5e1;border-radius:8px;padding:9px;font:inherit;max-width:100%}
+.drop{margin-top:14px;border:2px dashed #b8c7dc;border-radius:13px;background:#f8fbff;text-align:center;padding:22px}.drop.over{border-color:#2563eb;background:#eff6ff}.drop p{color:var(--muted);font-size:13px;margin:7px 0 12px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.toolgroup{border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:12px}.toolgroup b{font-size:13px;display:block;margin-bottom:8px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.status{font-size:13px;color:var(--muted);padding-top:10px;min-height:26px}.status.error{color:#be123c}.status.good{color:#15803d}
+.filechips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.chip{background:#f1f5f9;border:1px solid var(--line);border-radius:99px;padding:6px 10px;font-size:12px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}.pagecard{border:1px solid var(--line);border-radius:11px;padding:9px;background:#fff}.pagecanvas{width:100%;height:auto;display:block;border:1px solid #edf0f4;cursor:crosshair;background:white}.pagefoot{font-size:12px;display:flex;justify-content:space-between;align-items:center;margin-top:7px;color:#475569}
+.editorbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.editorbar h2{font-size:18px;margin:0}.statuspill{background:#eff6ff;color:#1d4ed8;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:700}
+footer{text-align:center;color:#718096;font-size:12px;padding:28px 15px 40px}
+@media(max-width:650px){main{margin-top:14px}.panel{padding:12px}.pages{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar button{flex:1 1 auto}.hero{padding:22px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">PDF</div>FreePDF</div><span>Free forever • No ads • Privacy-first</span></header>
+<main>
+<section class="hero"><h1>Everything you need for your PDFs.</h1><p>Edit, annotate, sign and organize PDF files — free, right in your browser. No account required.</p></section>
+<section class="panel">
+ <div class="editorbar"><h2>PDF Editor</h2><span class="statuspill">50 MB per file</span></div>
+ <div class="drop" id="drop"><div style="font-size:29px">📄</div><b>Drop PDF files here</b><p>Maximum 50 MB per PDF. Multiple files can be selected for merging.</p><label class="filebtn primary" for="pdfInput">Choose PDF files</label><input id="pdfInput" type="file" accept="application/pdf,.pdf" multiple></div>
+ <div class="filechips" id="filechips"></div>
+ <div class="toolbar">
+  <button class="secondary" id="merge" disabled>Merge PDFs</button><button class="secondary" id="rotate" disabled>Rotate selected / all</button>
+  <button class="secondary" id="delete" disabled>Delete selected pages</button><button class="secondary" id="extract" disabled>Extract selected</button>
+  <button class="primary" id="download" disabled>Download PDF</button><button class="light" id="clear" disabled>Clear</button>
+ </div>
+ <div class="toolgroup">
+  <b>Page editing tools</b>
+  <div class="row">
+   <select id="mode" aria-label="Editing tool"><option value="select">Select / view</option><option value="text">Add text</option><option value="replace">Cover & replace text</option><option value="image">Add image</option><option value="sign">Place signature</option></select>
+   <input id="textValue" type="text" placeholder="Text to add / replacement" style="flex:1;min-width:160px">
+   <input id="fontSize" type="number" min="6" max="72" value="18" style="width:78px" title="Font size">
+   <label class="filebtn light" for="imageInput">Choose image</label><input id="imageInput" type="file" accept="image/png,image/jpeg">
+   <button class="secondary" id="signature">Draw signature</button>
+  </div>
+  <div class="hint" style="margin-top:8px">Choose a tool, then tap/click a page to place content. For “Cover & replace text”, drag over the old text area, then enter replacement text. This visually covers and replaces the selected area; it does not rewrite the original embedded PDF text data.</div>
+ </div>
+ <div class="status" id="status" role="status" aria-live="polite">Choose a PDF to begin. All file processing for these tools happens in your browser.</div>
+ <div class="row between" style="margin-top:10px"><b>Document pages</b><span class="hint" id="count"></span></div>
+ <div id="pages" class="pages"></div>
+</section>
+<section class="panel"><b>Privacy & limitations</b><p class="hint">FreePDF does not upload your PDF to a server in this version. PDF libraries are loaded from public CDNs, so an internet connection is required. Direct editing of existing text is approximated with a white cover and replacement text; complex fonts, scanned PDFs, OCR and advanced layout reconstruction are not yet supported. Always review the downloaded result before sharing.</p></section>
+</main>
+<footer>FreePDF — independent free project. No advertisements or user accounts in this version.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),input=$('pdfInput'),drop=$('drop'),pages=$('pages'),status=$('status');
+let files=[],activeFile=null,bytes=null,pdfjs=null,total=0,selected=new Set(),imageBytes=null,imageType=null,signatureData=null,overlays={};
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const say=(s,k='')=>{status.textContent=s;status.className='status '+k};
+function buttons(){let ok=!!pdfjs;['rotate','delete','extract','download','clear'].forEach(x=>$(x).disabled=!ok);$('merge').disabled=files.length<2;$('count').textContent=ok?`${total} pages • ${selected.size} selected`:''}
+function chips(){$('filechips').innerHTML='';files.forEach(f=>{let d=document.createElement('span');d.className='chip';d.textContent='📎 '+f.name;$('filechips').append(d)})}
+async function load(list){let arr=[...list];if(!arr.length)return;for(let f of arr){if(!(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'))){say('Only PDF files are supported here.','error');return}if(f.size>50*1024*1024){say(f.name+' exceeds the 50 MB per-file limit.','error');return}}
+files=arr;chips();await openFile(files[0]);say(files.length>1?`${files.length} files loaded. The first is open; choose Merge PDFs to combine them.`:`Loaded ${files[0].name}`,'good');buttons()}
+async function openFile(f){activeFile=f;bytes=new Uint8Array(await f.arrayBuffer());pdfjs=await pdfjsLib.getDocument({data:bytes.slice()}).promise;total=pdfjs.numPages;selected.clear();overlays={};await render();buttons()}
+async function render(){pages.innerHTML='';for(let n=1;n<=total;n++){let p=await pdfjs.getPage(n),v=p.getViewport({scale:.55}),c=document.createElement('canvas');c.className='pagecanvas';c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;c.dataset.page=n;c.addEventListener('click',e=>pageClick(e,c,n));c.addEventListener('pointerdown',e=>{if($('mode').value!=='replace')return;e.preventDefault();let r=c.getBoundingClientRect(),sx=c.width/r.width,sy=c.height/r.height,x=e.clientX-r.left,y=e.clientY-r.top;c.setPointerCapture(e.pointerId);let box=document.createElement('div');box.style.cssText=`position:absolute;border:2px dashed #2563eb;background:#93c5fd44;pointer-events:none;left:${x}px;top:${y}px;width:0;height:0`;let wrap=c.parentElement;wrap.style.position='relative';wrap.append(box);let move=ev=>{let xx=ev.clientX-r.left,yy=ev.clientY-r.top;box.style.left=Math.min(x,xx)+'px';box.style.top=Math.min(y,yy)+'px';box.style.width=Math.abs(xx-x)+'px';box.style.height=Math.abs(yy-y)+'px'};let up=ev=>{c.removeEventListener('pointermove',move);c.removeEventListener('pointerup',up);let xx=ev.clientX-r.left,yy=ev.clientY-r.top;box.remove();let rect={x:Math.min(x,xx)*sx,y:Math.min(y,yy)*sy,w:Math.abs(xx-x)*sx,h:Math.abs(yy-y)*sy};if(rect.w>5&&rect.h>5)replaceArea(n,rect)};c.addEventListener('pointermove',move);c.addEventListener('pointerup',up,{once:true})});
+let card=document.createElement('div');card.className='pagecard';card.append(c);let foot=document.createElement('div');foot.className='pagefoot';let lab=document.createElement('label'),ch=document.createElement('input');ch.type='checkbox';ch.onchange=()=>{ch.checked?selected.add(n):selected.delete(n);buttons()};lab.append(ch,document.createTextNode(' Select'));let b=document.createElement('b');b.textContent='Page '+n;foot.append(lab,b);card.append(foot);pages.append(card)}}
+function coords(c,e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
+async function pageClick(e,c,n){let mode=$('mode').value;if(mode==='replace')return;let pt=coords(c,e);if(mode==='select')return;
+ if(mode==='text'){let t=$('textValue').value.trim();if(!t){say('Enter text first.','error');return}overlays[n]??=[];overlays[n].push({type:'text',text:t,x:pt.x,y:pt.y,size:Number($('fontSize').value)||18});say('Text added to page. Download to apply it.','good')}
+ if(mode==='image'){if(!imageBytes){say('Choose a PNG or JPG image first.','error');return}overlays[n]??=[];overlays[n].push({type:'image',data:imageBytes,typeName:imageType,x:pt.x,y:pt.y,w:Math.min(c.width*.35,180),h:Math.min(c.width*.2,100)});say('Image placed. Download to apply it.','good')}
+ if(mode==='sign'){if(!signatureData){say('Draw your signature first.','error');return}overlays[n]??=[];overlays[n].push({type:'signature',data:signatureData,x:pt.x,y:pt.y,w:150,h:65});say('Signature placed. Download to apply it.','good')}
+}
+async function replaceArea(n,r){let t=$('textValue').value.trim();if(!t){say('Type replacement text in the text box first.','error');return}overlays[n]??=[];overlays[n].push({type:'covertext',rect:r,text:t,size:Number($('fontSize').value)||16});say('Replacement area marked. Download to apply the white cover and new text.','good')}
+async function libDoc(){return await PDFLib.PDFDocument.load(bytes)}
+async function output(doc,name='freepdf-edited.pdf'){let b=await doc.save(),url=URL.createObjectURL(new Blob([b],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+async function applyOverlays(doc){let font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);for(let [num,items] of Object.entries(overlays)){let page=doc.getPage(Number(num)-1),{width,height}=page.getSize();let canvas=pages.querySelector(`[data-page="${num}"]`),cw=canvas?canvas.width:width,ch=canvas?canvas.height:height,sx=width/cw,sy=height/ch;
+ for(let o of items){if(o.type==='text'){page.drawText(o.text,{x:o.x*sx,y:height-o.y*sy,size:o.size*sx,font,color:PDFLib.rgb(0,0,0)})}
+ else if(o.type==='covertext'){let x=o.rect.x*sx,y=height-(o.rect.y+o.rect.h)*sy,w=o.rect.w*sx,h=o.rect.h*sy;page.drawRectangle({x,y,width:w,height:h,color:PDFLib.rgb(1,1,1)});page.drawText(o.text,{x:x+2,y:y+Math.max(2,(h-o.size*sx)/2),size:Math.min(o.size*sx,h*.85),font,color:PDFLib.rgb(0,0,0),maxWidth:Math.max(10,w-4)})}
+ else if(o.type==='image'){let im=o.typeName==='image/png'?await doc.embedPng(o.data):await doc.embedJpg(o.data);page.drawImage(im,{x:o.x*sx,y:height-o.y*sy-o.h*sy,width:o.w*sx,height:o.h*sy})}
+ else if(o.type==='signature'){let data=await fetch(o.data).then(r=>r.arrayBuffer()),im=await doc.embedPng(data);page.drawImage(im,{x:o.x*sx,y:height-o.y*sy-o.h*sy,width:o.w*sx,height:o.h*sy})}
+ }}return doc}
+$('download').onclick=async()=>{try{say('Preparing your edited PDF…');let d=await applyOverlays(await libDoc());await output(d);say('Your edited PDF download has started.','good')}catch(e){console.error(e);say('Could not create the edited PDF. Try another file.','error')}};
+$('rotate').onclick=async()=>{try{let d=await libDoc(),ids=selected.size?[...selected]:Array.from({length:total},(_,i)=>i+1);ids.forEach(n=>{let p=d.getPage(n-1);p.setRotation(PDFLib.degrees((p.getRotation().angle+90)%360))});await output(d);say('Rotated pages downloaded. Re-open the result to continue.','good')}catch(e){say('Rotation failed.','error')}};
+$('delete').onclick=async()=>{if(!selected.size)return say('Select pages to delete.','error');if(selected.size===total)return say('Keep at least one page.','error');try{let d=await libDoc();[...selected].sort((a,b)=>b-a).forEach(n=>d.removePage(n-1));await output(d);say('Deleted-page copy downloaded.','good')}catch(e){say('Delete failed.','error')}};
+$('extract').onclick=async()=>{if(!selected.size)return say('Select pages to extract.','error');try{let src=await libDoc(),out=await PDFLib.PDFDocument.create(),copied=await out.copyPages(src,[...selected].map(n=>n-1));copied.forEach(p=>out.addPage(p));await output(out,'freepdf-extracted.pdf');say('Extracted pages downloaded.','good')}catch(e){say('Extraction failed.','error')}};
+$('merge').onclick=async()=>{try{say('Merging PDFs…');let out=await PDFLib.PDFDocument.create();for(let f of files){let d=await PDFLib.PDFDocument.load(await f.arrayBuffer()),cp=await out.copyPages(d,d.getPageIndices());cp.forEach(p=>out.addPage(p))}await output(out,'freepdf-merged.pdf');say('Merged PDF downloaded.','good')}catch(e){say('Merge failed. A file may be encrypted or damaged.','error')}};
+$('imageInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024){say('Please use an image under 10 MB.','error');return}imageBytes=await f.arrayBuffer();imageType=f.type;say('Image ready. Choose Add image and tap a page.','good')};
+$('signature').onclick=()=>{let wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;background:#0009;z-index:10;display:grid;place-items:center;padding:15px';let box=document.createElement('div');box.style.cssText='background:white;border-radius:14px;padding:16px;width:min(520px,100%)';box.innerHTML='<b>Draw your signature</b><p class="hint">Use your finger or mouse.</p>';let c=document.createElement('canvas');c.width=900;c.height=300;c.style.cssText='width:100%;border:1px solid #cbd5e1;border-radius:8px;touch-action:none';box.append(c);let ctx=c.getContext('2d');ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='#111827';let drawing=false;c.onpointerdown=e=>{drawing=true;let r=c.getBoundingClientRect();ctx.beginPath();ctx.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height)};c.onpointermove=e=>{if(!drawing)return;let r=c.getBoundingClientRect();ctx.lineTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);ctx.stroke()};c.onpointerup=c.onpointerleave=()=>drawing=false;let row=document.createElement('div');row.className='row';row.style.marginTop='10px';let clear=document.createElement('button');clear.className='light';clear.textContent='Clear';clear.onclick=()=>ctx.clearRect(0,0,c.width,c.height);let save=document.createElement('button');save.className='primary';save.textContent='Use signature';save.onclick=()=>{signatureData=c.toDataURL('image/png');wrap.remove();$('mode').value='sign';say('Signature saved for this session. Tap a page to place it.','good')};let cancel=document.createElement('button');cancel.className='light';cancel.textContent='Cancel';cancel.onclick=()=>wrap.remove();row.append(clear,save,cancel);box.append(row);wrap.append(box);document.body.append(wrap)};
+$('clear').onclick=()=>{files=[];pdfjs=null;bytes=null;total=0;selected.clear();overlays={};pages.innerHTML='';$('filechips').innerHTML='';input.value='';buttons();say('Workspace cleared.')};
+input.onchange=e=>load(e.target.files);
+['dragover','dragenter'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.classList.remove('over')}));drop.ondrop=e=>load(e.dataTransfer.files);
+buttons();
+})();
+</script></body></html>
