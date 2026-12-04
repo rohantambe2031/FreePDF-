@@ -62,7 +62,7 @@ footer{text-align:center;color:#718096;font-size:12px;padding:28px 15px 40px}
 (()=>{
 const $=id=>document.getElementById(id),input=$('pdfInput'),drop=$('drop'),pages=$('pages'),status=$('status');
 let files=[],activeFile=null,bytes=null,pdfjs=null,total=0,selected=new Set(),imageBytes=null,imageType=null,signatureData=null,overlays={};
-if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';}.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const say=(s,k='')=>{status.textContent=s;status.className='status '+k};
 function buttons(){let ok=!!pdfjs;['rotate','delete','extract','download','clear'].forEach(x=>$(x).disabled=!ok);$('merge').disabled=files.length<2;$('count').textContent=ok?`${total} pages • ${selected.size} selected`:''}
 function chips(){$('filechips').innerHTML='';files.forEach(f=>{let d=document.createElement('span');d.className='chip';d.textContent='📎 '+f.name;$('filechips').append(d)})}
